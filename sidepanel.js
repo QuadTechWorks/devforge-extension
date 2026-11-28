@@ -1,4 +1,4 @@
-/* Router and shared UI logic for Dev Toolbox side panel */
+/* Router and shared UI logic for DevForge side panel */
 (function () {
   'use strict';
 
@@ -11,13 +11,16 @@
     window.ToolHex,
     window.ToolUnicode,
     window.ToolJSON,
+    window.ToolDiff,
     window.ToolHash,
     window.ToolUUID,
     window.ToolTimestamp,
     window.ToolCron,
+    window.ToolColor,
     window.ToolSnippets,
     window.ToolTokens,
     window.ToolPorts,
+    window.ToolApi,
     window.ToolGames,
   ];
 
@@ -177,25 +180,39 @@
     saveSettings();
   });
 
-  // Clears the managed stores (snippets / tokens / ports) only — NOT input
-  // history or settings. Requires typing DELETE to confirm. Sets each key to an
-  // empty array (present-but-empty) so first-load seeding does not run again.
+  // Clears the managed stores, saved game scores, and the API Tester's saved
+  // requests and variables — NOT input history, tool drafts, or settings.
+  // Requires typing DELETE to confirm. Vault keys are set to an empty array
+  // (present-but-empty) so first-load seeding does not run again.
+  const GAME_SCORE_KEYS = [
+    'game_chess_wld', 'game_chess_pvp', 'game_ttt_wld',
+    'game_snake_high', 'game_2048_high', 'game_memory_best',
+    'game_simon_best', 'game_slide_best', 'game_lights_best',
+  ];
+  const API_DATA_KEYS = ['api_saved', 'api_vars'];
+  const EXTRA_CLEAR_KEYS = GAME_SCORE_KEYS.concat(API_DATA_KEYS);
   clearDataBtn.addEventListener('click', () => {
-    chrome.storage.local.get(['snippets', 'tokens', 'ports'], (data) => {
+    chrome.storage.local.get(['snippets', 'tokens', 'ports'].concat(EXTRA_CLEAR_KEYS), (data) => {
       const counts = {
         snippets: Array.isArray(data.snippets) ? data.snippets.length : 0,
         tokens:   Array.isArray(data.tokens)   ? data.tokens.length   : 0,
         ports:    Array.isArray(data.ports)    ? data.ports.length    : 0,
       };
-      const total = counts.snippets + counts.tokens + counts.ports;
+      const savedRequests = Array.isArray(data.api_saved) ? data.api_saved.length : 0;
+      const apiVars = Array.isArray(data.api_vars) ? data.api_vars.length : 0;
+      const scoreKeys = GAME_SCORE_KEYS.filter(k => data[k] != null);
+      const total = counts.snippets + counts.tokens + counts.ports + savedRequests + apiVars + scoreKeys.length;
       if (!total) { alert('There is no stored data to clear.'); return; }
+      const scores = scoreKeys.length ? 'saved game scores' : 'no saved game scores';
       const answer = prompt(
-        `This will delete ${counts.snippets} snippet(s), ${counts.tokens} token(s), and ${counts.ports} port(s).\n` +
-        `This cannot be undone. Type DELETE to confirm.`);
+        `This will delete ${counts.snippets} snippet(s), ${counts.tokens} token(s), ${counts.ports} port(s), ` +
+        `${savedRequests} saved API request(s), ${apiVars} API variable(s), and ${scores}.\n` +
+        `Input history and settings stay. This cannot be undone. Type DELETE to confirm.`);
       if (answer !== 'DELETE') return;
       chrome.storage.local.set({ snippets: [], tokens: [], ports: [] }, () => {
-        // Re-render the open tool so it reflects the cleared store immediately.
-        if (activeId) navigate(activeId);
+        chrome.storage.local.remove(EXTRA_CLEAR_KEYS, () => {
+          if (activeId) navigate(activeId);
+        });
       });
     });
   });
