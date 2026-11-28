@@ -1,0 +1,14 @@
+Stockfish 17.1 lite, single-threaded WebAssembly build.
+
+These files are unmodified copies from the npm package stockfish@17.1.0
+(https://github.com/nmrugg/stockfish.js):
+
+  stockfish-17.1-lite-single-03e3232.js
+  stockfish-17.1-lite-single-03e3232.wasm
+
+They are licensed under the GNU General Public License version 3. See
+COPYING.txt. The rest of DevForge is Apache-2.0 and is not covered by that
+license.
+
+Stockfish is copyright T. Romstad, M. Costalba, J. Kiiski, G. Linscott, and
+contributors. The Stockfish.js build is copyright Chess.com, LLC.

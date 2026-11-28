@@ -4,15 +4,15 @@
 
 # DevForge
 
-**A Chrome side-panel developer toolkit — 16 tools, zero dependencies, no build step.**
+**A Chrome side-panel developer toolkit — 19 tools, zero dependencies, no build step.**
 
-_Encode/decode utilities · snippet & token vaults · localhost port switcher · a games break room._
+_Encode/decode utilities · text diff · API tester · color picker & converter · snippet & token vaults · localhost port switcher · a games break room._
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)
 ![Vanilla JS](https://img.shields.io/badge/Vanilla-JS-f7df1e?logo=javascript&logoColor=black)
 ![No build step](https://img.shields.io/badge/build-none-success)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Version](https://img.shields.io/badge/version-1.3.0-7c3aed)
+![Version](https://img.shields.io/badge/version-1.8.0-7c3aed)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 <sub>Built by <strong><a href="https://quadtechworks.in">QuadTechWorks</a></strong></sub>
@@ -34,6 +34,8 @@ DevForge lives in Chrome's **side panel**, so it stays open next to whatever you
 - [Tools](#tools)
 - [Features](#features)
 - [Workflow tools](#workflow-tools)
+- [API Tester](#api-tester)
+- [Color Picker & Converter](#color-picker--converter)
 - [Games](#games)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Project structure](#project-structure)
@@ -80,14 +82,17 @@ The omnibox keyword `dt` runs Auto-Detect on the text and opens the panel with t
 | **Hex ↔ ASCII** | Convert text to hex bytes or decode hex back to UTF-8; accepts spaces and `0x` prefixes |
 | **Unicode Escape** | Convert between `\uNNNN` / `\xNN` escape sequences and plain text |
 | **JSON Tools** | Prettify, minify, or escape JSON for embedding inside another JSON value |
+| **Diff Checker** | Compare two texts line by line with inline word highlights; unified or split view, ignore whitespace/case, copy a unified diff |
 | **Hash** | Compute MD5, SHA-1, SHA-256, SHA-512 hashes (live, on every keystroke) |
 | **UUID v4** | Generate 1–100 cryptographically random UUIDs |
 | **Timestamp** | Convert Unix timestamps (seconds or ms) to ISO dates and back; shows local + UTC |
 | **Cron** | Parse 5- or 6-field cron expressions, describe them in plain English, list next 5 fire times |
+| **Color** | Pick a color and convert it between HEX, RGB, HSL, HSV, HWB, CMYK, LAB, LCH, OKLAB, OKLCH, CSS names, and more; WCAG contrast and color harmonies included |
 | **Snippet Vault** | Saved text snippets with `{{placeholder}}` substitution, tags, search, and JSON import/export |
 | **Token Vault** | Store JWTs grouped by environment; decode, track live expiry, copy as raw / Bearer / curl |
 | **Port Switcher** | Jump between localhost dev ports; swap the current tab to another port on the same path |
-| **Games** | Take a break — Snake, 2048, Memory, Simon, Slide, Lights Out, Tic-Tac-Toe |
+| **API Tester** | A small Postman: send HTTP requests with params, headers, auth, JSON/text/form bodies and `{{variables}}`; inspect the response; save requests; import/export cURL |
+| **Games** | Take a break — Snake, 2048, Memory, Simon, Slide, Lights Out, Tic-Tac-Toe, Chess |
 
 ## Features
 
@@ -101,7 +106,7 @@ The omnibox keyword `dt` runs Auto-Detect on the text and opens the panel with t
 - **Expandable output** — the Base64 decoded box has an `⤢` expand toggle (plus native drag-resize).
 - **State persistence** — last-used tool and per-tool input saved in `chrome.storage.local`.
 - **Command palette** — `Cmd/Ctrl + K` to jump to any tool.
-- **Data safety** — snippets/tokens/ports live under their own keys. "Clear all history" never touches them; a separate **Clear all stored data** button (type-`DELETE` confirm) wipes the vaults.
+- **Data safety** — snippets/tokens/ports live under their own keys. "Clear all history" removes only saved tool inputs, recent API requests, and recent colors (`history:*`). **Clear all stored data** (type-`DELETE` confirm) wipes the snippet, token, and port vaults, saved API requests and variables, and saved game scores. Settings, tool drafts, and the chess engine choice stay.
 - **Resilient** — invalid input shows a friendly inline message; tools never throw or blank the UI.
 
 ## Workflow tools
@@ -131,9 +136,33 @@ A grid of your common localhost dev ports, sorted ascending. Click a card (or **
 - Add ports inline (port, label, optional path). Stored as `{ id, port, label, path }` (path defaults to `/`).
 - Requires the **`tabs`** permission — used only to read the active tab's URL and open/redirect tabs. No page content is read or injected (justification is documented inline in `manifest.json`).
 
+## API Tester
+
+Build a request, press **Send** (or `Enter` in the URL field), read the response.
+
+- **Request** — method (GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS), URL, and tabs for **Params**, **Headers**, **Auth** (Bearer, Basic, API key in a header or the query), **Body** (JSON with Beautify, text, or form-encoded) and **Vars**. A missing scheme is added for you (`http` for localhost and private addresses, `https` otherwise). Paste a `curl …` command into the URL field to import it; **Copy cURL** exports the current request.
+- **Variables** — write `{{name}}` in the URL, params, headers, auth or body and define the values on the Vars tab. Unresolved names are flagged before sending.
+- **Response** — status, time and size; Body (Pretty with JSON highlighting, or Raw) and Headers. Images are previewed, other binary bodies get a download link, and very large bodies show the first 1,000,000 characters while Copy still copies everything. Redirects are followed and marked.
+- **Saved and History** — name and keep up to 50 requests; the last 25 sent are listed under History. History blanks the Auth tab's token, password and API-key value plus secret headers (Authorization, Cookie, API-key style names), keeping `{{variable}}` references; a secret you type straight into the URL or body is kept, so put secrets in the Auth tab or a variable. Saved requests and variables are stored as typed in `chrome.storage.local`.
+- **Permissions** — the first request to a new site makes Chrome ask for access to it (optional host permission, so there is no install-time warning). Allowed requests skip CORS, as extension pages do. You can revoke a site under the extension's site access.
+- **Limits** — the browser sets `Origin` itself and ignores `Host`, `Cookie`, `Referer` and other forbidden headers you add. Cookies are only sent if **Send cookies** is ticked. No multipart file uploads, no scripting or collections. Requests time out after 60 seconds. The tool does not read the Token Vault.
+
+## Color Picker & Converter
+
+Pick a color, or paste one in any format and read it back in all the others. Nothing leaves your browser.
+
+- **Pick** — click the swatch for the browser's color picker, use the **Eyedropper** to sample any pixel on screen (where the browser supports it), press **Random**, or drag the sliders. Sliders work in RGB, HSL, or HSV, plus an alpha slider, and their tracks show what each channel will do.
+- **Type or paste anything** — `#f00`, `#ff5733`, `#ff573380`, `rgb(255 87 51 / 50%)`, `hsl(11 100% 60%)`, `hsv(...)`, `hwb(...)`, `cmyk(...)`, `lab(...)`, `lch(...)`, `oklab(...)`, `oklch(...)`, `color(srgb ...)`, a CSS name like `tomato`, `0xFFFF5733` / `Color(0xFFFF5733)`, a bare `255, 87, 51`, or a whole CSS line such as `color: #ff5733;`. Comma and space syntax, percentages, alpha, and hue units (`deg`, `turn`, `rad`, `grad`) all work. A color outside the sRGB range is clamped, and you are told so.
+- **Formats** — HEX, HEX with alpha, RGB, RGB %, HSL, HSV/HSB, HWB, CMYK, LAB, LCH, OKLAB, OKLCH, decimal, and the CSS name (or the closest one, marked `≈`). Click a row to copy it. Under **Code formats** are a CSS variable, Android ARGB, Flutter, and Swift `UIColor`. A toggle switches HEX between upper and lower case.
+- **Contrast** — the WCAG contrast ratio of white and black text on the color, with AA / AAA pass marks for normal and large text. Transparency is ignored.
+- **Harmonies** — complementary, analogous, triadic, split-complementary, tetradic, and tints & shades. Click any swatch to switch to it.
+- **Recent** — the last 16 colors you picked, kept across sessions. **Clear all history** removes them.
+
+Notes: LAB and LCH use the D50 white point, as CSS does. HSL, HSV, HWB and CMYK are shown as whole numbers, so converting those back may differ from the original by a step or two; HEX and RGB are exact. A pasted 8-digit `#` hex is read as CSS `#RRGGBBAA`, so Android's `#AARRGGBB` will not paste back correctly; use the `0x…` form for that.
+
 ## Games
 
-A break room with seven games. High scores persist locally and are independent of the data vaults; game loops and listeners tear themselves down when you switch tools.
+A break room with eight games. High scores persist locally and are independent of the data vaults; game loops and listeners tear themselves down when you switch tools.
 
 | Game | Controls |
 |------|----------|
@@ -144,6 +173,9 @@ A break room with seven games. High scores persist locally and are independent o
 | **Slide** | 3×3 sliding puzzle — order tiles 1–8 in fewest moves |
 | **Lights Out** | 5×5 grid — clicking toggles a cell + neighbours; turn them all off |
 | **Tic-Tac-Toe** | You're X vs a simple AI; keeps a win/loss/draw tally |
+| **Chess** | 1 player (you pick White or Black) against the built-in engine or Stockfish, or 2 players on the same board. Stockfish’s rating runs from 100 to 3200 (3200 is full strength). A bar beside the board shows who is better. Click a piece, then a legal square |
+
+Stockfish is optional and off by default. The files in `vendor/stockfish/` are the unmodified Stockfish 17.1 lite single-threaded build (GPL-3.0). The rest of DevForge stays Apache-2.0. Source for that build: [stockfish.js 17.1.0](https://github.com/nmrugg/stockfish.js).
 
 ## Keyboard shortcuts
 
@@ -161,7 +193,7 @@ A break room with seven games. High scores persist locally and are independent o
 
 ```
 devforge-extension/
-├── manifest.json          # MV3 manifest (side panel, omnibox, tabs permission)
+├── manifest.json          # MV3 manifest (side panel, omnibox, tabs, optional site access)
 ├── background.js          # service worker (omnibox + open-panel command)
 ├── sidepanel.html         # shell markup
 ├── sidepanel.css          # theme variables, palettes, all styling
@@ -172,7 +204,9 @@ devforge-extension/
     ├── _find-util.js       # shared: find-in-output bar
     ├── md5.js              # shared: MD5 for the Hash tool
     ├── base64.js · url.js · html.js · jwt.js · hex.js · unicode.js
-    ├── json.js · hash.js · uuid.js · timestamp.js · cron.js · autodetect.js
+    ├── json.js · diff.js · hash.js · uuid.js · timestamp.js · cron.js · autodetect.js
+    ├── api.js              # the API tester
+    ├── color.js            # the color picker & converter
     ├── snippets.js · tokens.js · ports.js   # workflow vaults
     └── games.js            # the games break room
 ```
@@ -194,7 +228,7 @@ devforge-extension/
   Tools are listed in `<script>` tags in `sidepanel.html` and registered in the `TOOLS` array in `sidepanel.js`, which builds the rail, command palette, and search from it.
 
 - **Shell enhancement layer.** After a tool renders, `sidepanel.js` decorates any `textarea` whose `id` ends in `-input` with shared behaviours — per-tool history, file drop, and a Share button — so individual tools don't reimplement them. Managed-store tools (snippet/token/port vaults, games) opt out simply by not using that id suffix.
-- **Storage.** Everything persists in `chrome.storage.local`: per-tool input as `tool_<id>_input`, history as `history:<id>`, settings as `settings`, vaults as `snippets` / `tokens` / `ports`, and game scores under `game_*`.
+- **Storage.** Everything persists in `chrome.storage.local`: per-tool input as `tool_<id>_input`, history as `history:<id>`, settings as `settings`, vaults as `snippets` / `tokens` / `ports`, API tester data as `tool_api_state` / `api_saved` / `api_vars`, the color tool as `tool_color_state` plus `history:color`, and game scores under `game_*`.
 - **No build step.** It's plain ES — edit a file, reload the extension, done.
 
 ## Contributing

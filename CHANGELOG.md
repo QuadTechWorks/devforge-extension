@@ -1,9 +1,149 @@
 # Changelog
 
-All notable changes to Dev Toolbox are documented in this file.
+All notable changes to DevForge are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.8.0] — 2026-11-28
+
+Bug-fix release. Clear all history now takes effect straight away in the API
+Tester and the Color tool, the game boards fit inside the window, and the Diff
+Checker accepts larger texts. No new tools and no new storage keys.
+
+### Fixed
+
+- **Clear all history** (Settings) now empties the API Tester's and the Color
+  tool's recent lists straight away. Before, they only cleared after the panel
+  was reopened, and the next request or color change could write the old
+  entries back.
+- **Games** — every board (Snake, 2048, Memory, Simon, Slide, Lights Out,
+  Tic-Tac-Toe, Chess) is capped by the window height, so on a wide side panel it
+  no longer runs off the bottom. A capped board is centered; narrow panels are
+  unchanged.
+- **2048 and Slide** — tiles are exact squares. The grid rows are fixed-size, so
+  a row holding a number no longer grows taller than an empty row.
+- **Snake** — drawn at its on-screen pixel size (and high-DPI aware), so edges
+  are sharp instead of soft.
+
+### Changed
+
+- **Diff Checker** — each side is capped at 15,000 lines (was 3,000), and a diff
+  can have about 2,500 changed lines (was about 1,000). The memory the diff uses
+  grows with the square of the number of changes, so the limit stays there. A
+  pane larger than about 1 MB of text is not saved, so it is empty after a
+  reload; this keeps the extension's storage from filling up.
+- `manifest.json` — version → 1.8.0.
+
+## [1.7.0] — 2026-11-22
+
+Feature release. Adds the Color tool, a picker and converter for every common
+color format.
+
+### Added
+
+- **Color** (`tools/color.js`) — a picker and converter. Pick with the browser's picker, the
+  eyedropper (where supported), random, or RGB / HSL / HSV sliders with an alpha
+  slider. Or paste a color in almost any form: HEX (3, 4, 6, 8 digits), `rgb()`,
+  `hsl()`, `hsv()`, `hwb()`, `cmyk()`, `lab()`, `lch()`, `oklab()`, `oklch()`,
+  `color(srgb …)`, CSS names, `0xAARRGGBB`, `Color(0x…)`, bare `255, 87, 51`, or a
+  whole `color: …;` line. Every format is shown with one-click copy, plus a CSS
+  variable, Android ARGB, Flutter and Swift snippets. Also: WCAG contrast for
+  white and black text, color harmonies, and the last 16 colors. The color, slider
+  mode and HEX case persist in `tool_color_state`; recent colors live in
+  `history:color`, so **Clear all history** clears them.
+
+### Changed
+
+- `manifest.json` — version → 1.7.0.
+
+## [1.6.0] — 2026-11-21
+
+Feature release. Adds the API Tester, a Postman-style HTTP client in the side
+panel.
+
+### Added
+
+- **API Tester** (`tools/api.js`) — a small Postman in the side panel. Pick a method, enter a
+  URL, add params, headers, auth (Bearer, Basic, API key) and a JSON, text or
+  form body, then Send. `{{variables}}` work in every field. The response shows
+  status, time and size, with a highlighted Pretty view, a Raw view, headers,
+  image preview and a download link for other binary bodies. Save requests, see
+  the last 25 sent, paste a `curl` command to import it, or copy the request as
+  cURL. Requests time out after 60 seconds and can be cancelled. Saved requests
+  and variables persist in `api_saved` and `api_vars`; recent requests in
+  `history:api`, with auth secrets left out.
+- `optional_host_permissions` for `http://*/*` and `https://*/*`. Chrome asks for
+  access to a site the first time you send a request to it, so there is no
+  install-time warning. Nothing is sent until you press Send.
+
+### Fixed
+
+- **API Tester** — Chrome's site-access prompt never appeared, so requests to a
+  new site failed with a CORS error. The permission request is now made straight
+  from the click, as Chrome requires, and a failure to ask is reported clearly.
+- **API Tester** — images sent without a `Content-Type` (or as
+  `application/octet-stream`) are now detected from their first bytes and
+  previewed, and downloads get a file extension.
+
+### Changed
+
+- `manifest.json` — version → 1.6.0.
+
+### Notes / intentional limitations
+
+- Saved requests and variables are stored in `chrome.storage.local` in
+  plaintext, including any tokens or passwords typed into them. Recent-request
+  history blanks the Auth tab's token, password and API-key values and secret
+  headers, but a secret typed straight into a URL or body is kept.
+- Requests are sent with `fetch()` straight from the side panel. There is no
+  proxy, and certificate errors cannot be ignored, so a server with a
+  self-signed certificate only works once that certificate is trusted by the
+  system.
+
+## [1.5.0] — 2026-11-20
+
+Feature release. Adds Chess to the Games tool, with a built-in engine and the
+vendored Stockfish 17.1 engine.
+
+### Added
+
+- **Chess** (`tools/games.js`) in the Games tool. Play with 1 player (you against the engine, as
+  White or Black) or 2 players on the same board. Pick the built-in engine or
+  **Stockfish 17.1 lite**, vendored in `vendor/stockfish/` (GPL-3.0, see
+  `NOTICE` and `vendor/stockfish/COPYING.txt`). Stockfish's strength runs from
+  100 to 3200 Elo, with 3200 at full strength. An evaluation bar, Undo, and
+  pawn promotion are included. The win / loss / draw tally and the chosen mode,
+  rating and color persist in `game_chess_*`.
+
+### Fixed
+
+- **Chess board** — squares stay equal when pieces move. White pieces are solid
+  silhouettes with a dark edge so they read on the light squares.
+
+### Changed
+
+- **Clear all stored data** also resets saved game scores, including the chess
+  tally.
+- `manifest.json` — version → 1.5.0.
+
+## [1.4.0] — 2026-11-19
+
+Feature release. Adds the Diff Checker, a line-by-line compare of two texts.
+
+### Added
+
+- **Diff Checker** (`tools/diff.js`) — compare two texts with a line diff
+  (Myers algorithm), inline word highlights on changed lines, and unified or
+  split output. Ignore-whitespace and ignore-case compare without changing what
+  is shown. **Swap** exchanges the two sides; **Copy diff** writes a unified diff
+  (`--- original` / `+++ changed`, 3 lines of context). Both sides and the view
+  options persist in `tool_diff_left`, `tool_diff_right` and `tool_diff_opts`.
+  Drop a text file (max 5 MB) on either pane. Each side is capped at 3,000 lines.
+
+### Changed
+
+- `manifest.json` — version → 1.4.0.
 
 ## [1.3.0] — 2026-06-05
 

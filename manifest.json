@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DevForge",
-  "version": "1.3.0",
-  "description": "DevForge by QuadTechWorks — a side-panel developer toolkit: encode/decode utilities, snippet & token vaults, localhost port switcher, and games.",
+  "version": "1.8.0",
+  "description": "DevForge by QuadTechWorks — a side-panel developer toolkit: encode/decode utilities, text diff, API tester, color picker & converter, snippet & token vaults, localhost port switcher, and games.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -36,6 +36,9 @@
       "description": "Open DevForge side panel"
     }
   },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
   "permissions": [
     "sidePanel",
     "storage",
@@ -44,5 +47,14 @@
     // the same path on another port (chrome.tabs.query/update/create). Only the
     // URL is inspected; no page content is read or injected.
     "tabs"
+  ],
+  // The API Tester sends requests with fetch() to whatever URL the user types.
+  // Access is optional and asked for one site at a time, the first time a
+  // request goes to that host (chrome.permissions.request), so there is no
+  // install-time "read all websites" warning. Without access the browser applies
+  // CORS. Nothing is sent anywhere except the URL the user entered.
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
   ]
 }
